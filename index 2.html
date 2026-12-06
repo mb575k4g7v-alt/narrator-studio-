@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="my"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Narrator Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1f;--mu:#6b6b70;--ac:#e8590c;--bd:#e2e0da}
+@media(prefers-color-scheme:dark){:root{--bg:#141416;--card:#1f1f23;--tx:#f2f2f4;--mu:#9a9aa2;--bd:#34343a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 "Noto Sans Myanmar","Myanmar Sangam MN",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:auto;padding:14px}
+h1{font-size:20px;margin:6px 0 12px}h2{font-size:15px;margin:0 0 8px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+textarea,input[type=text],input[type=password],select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+textarea{min-height:120px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:#fff;font-weight:700}
+button.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+button:disabled{opacity:.5}
+.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.r>*{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+label,small{font-size:14px;color:var(--mu)}
+summary{font-weight:700;cursor:pointer}
+.sc{border:1px solid var(--bd);border-radius:10px;padding:8px;margin-top:8px}
+.sc .src{font-size:14px;color:var(--mu)}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
+#st{font-size:14px;color:var(--mu)}
+.pvf{width:min(60%,240px);margin:8px auto;border:6px solid #333;border-radius:26px;overflow:hidden;background:#000}
+canvas{width:100%;display:block}
+input[type=color]{width:100%;height:40px;padding:2px;border-radius:10px;border:1px solid var(--bd);background:var(--bg)}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>🎙️ My Narrator Studio <small>v2 · ဇာတ်ကြောင်းပြောစက်</small></h1>
+
+<details class="c"><summary>⚙️ ဆက်တင် Settings (API key)</summary>
+<label>OpenAI API key (Whisper + ဘာသာပြန်)</label>
+<input type="password" id="okey" placeholder="sk-..." autocomplete="off">
+<div class="r"><button class="g" id="ksave">သိမ်းမည်</button></div>
+<small>Key ကို ဤဖုန်း browser ထဲမှာသာ သိမ်းသည်။</small></details>
+
+<div class="c"><h2>စီမံကိန်း / Project</h2>
+<input type="text" id="title" placeholder="ခေါင်းစဉ် / Title">
+<div class="r"><button class="g" id="save">Save</button><select id="plist"></select><button class="g" id="load">ဖွင့်</button><button class="g" id="del">ဖျက်</button></div>
+<select id="mode"><option value="slides">စလိုက်ဒ် Slides (စာသား → ဗီဒီယို)</option><option value="recap">Recap (ဗီဒီယို + မြန်မာအသံ)</option><option value="translate">Translate (မူလအသံ + မြန်မာစာတန်း)</option></select></div>
+
+<div class="c" data-m="recap,translate"><h2>၁။ ဗီဒီယို / Video</h2>
+<input type="file" id="vfile" accept="video/*">
+<div class="r"><button id="tr">🎧 စာသားထုတ်မည် Transcribe</button><span>ဘာသာစကား: <b id="lang">-</b></span></div>
+<div class="r" data-m="translate"><button class="g" id="autotr">🌐 မြန်မာဘာသာပြန် Auto-translate</button></div>
+<small>ဗီဒီယို ~၁၂ မိနစ်အထိ။ Project ထဲ ဗီဒီယိုမသိမ်းပါ — ပြန်ဖွင့်လျှင် ပြန် upload လုပ်ပါ။</small></div>
+
+<div class="c"><h2 data-m="slides">၁။ စာသား / Script</h2><h2 data-m="recap,translate">မြန်မာဇာတ်ညွှန်း / Burmese script</h2>
+<textarea id="text" placeholder="မြန်မာစာသား (Unicode)..."></textarea>
+<div class="r"><button class="g" id="split" data-m="slides">ခွဲမည် Split scenes</button><button class="g" id="apply" data-m="recap">စာကြောင်းများသို့ ထည့်မည် Apply</button></div></div>
+
+<div class="c" data-m="slides,recap"><h2>၂။ အသံ / Voice</h2>
+<select id="voice"><option value="my-MM-NilarNeural">နီလာ (အမျိုးသမီး)</option><option value="my-MM-ThihaNeural">သီဟ (အမျိုးသား)</option></select>
+<label>အမြန်နှုန်း Speed: <b id="spv">1×</b></label>
+<input type="range" id="speed" min="0.8" max="1.2" step="0.05" value="1" style="width:100%">
+<div data-m="recap"><label>မူလအသံ Original volume</label><input type="range" id="ovol" min="0" max="1" step="0.05" value="0.1" style="width:100%"></div></div>
+
+<div class="c"><h2>စာကြောင်းများ / Lines (<span id="n">0</span>)</h2><div id="lines"></div></div>
+
+<div class="c"><h2>🎨 Editor — Live preview</h2>
+<div class="pvf"><canvas id="pv"></canvas></div>
+<input type="range" id="scrub" min="0" max="0.999" step="0.001" value="0" style="width:100%">
+<details open><summary>စာတန်း Captions</summary><div class="g2">
+<label>Size<input type="range" data-k="cap.size" min="30" max="120"></label>
+<label>Color<input type="color" data-k="cap.color"></label>
+<label><input type="checkbox" data-k="cap.box"> နောက်ခံအကွက် Box</label>
+<label><input type="checkbox" data-k="cap.bold"> စာလုံးထူ Bold</label>
+<label>Box color<input type="color" data-k="cap.boxColor"></label>
+<label>Box opacity<input type="range" data-k="cap.boxOp" min="0" max="1" step="0.05"></label>
+<label>နေရာ Position<select data-k="cap.pos"><option value="top">အပေါ်</option><option value="center">အလယ်</option><option value="bottom">အောက်</option></select></label>
+<label><input type="checkbox" id="subs" checked> စာတန်းပြမည် Show</label></div></details>
+<details><summary>ခေါင်းစဉ် Title</summary><input type="text" data-k="title.text" placeholder="Title (optional)"><div class="g2">
+<label>Size<input type="range" data-k="title.size" min="30" max="140"></label><label>Color<input type="color" data-k="title.color"></label>
+<label><input type="checkbox" data-k="title.whole"> တစ်ခုလုံးပြ (မဟုတ်ရင် ၃ စက္ကန့်)</label></div></details>
+<details><summary>ကျွန်ုပ်၏ Logo (ကိုယ်တိုင် upload)</summary><input type="file" id="lfile" accept="image/*"><div class="g2">
+<label>Corner<select data-k="logo.corner"><option value="tl">↖</option><option value="tr">↗</option><option value="bl">↙</option><option value="br">↘</option></select></label>
+<label>Size<input type="range" data-k="logo.size" min="5" max="40"></label>
+<label>Opacity<input type="range" data-k="logo.op" min="0.1" max="1" step="0.05"></label>
+<button class="g" id="lclear">Logo ဖယ်</button></div></details>
+<details data-m="recap,translate"><summary>ဗီဒီယို ပြင်ဆင်ရန် Adjust</summary><div class="g2">
+<label><input type="checkbox" data-k="vid.mirror"> Mirror</label>
+<label>Crop<select data-k="vid.crop"><option>9:16</option><option>1:1</option><option>16:9</option></select></label>
+<label>Look<select data-k="vid.look"><option value="none">None</option><option value="vivid">Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="bw">B&amp;W</option></select></label></div></details></div>
+
+<div class="c"><h2>🎵 တေးဂီတ Music</h2>
+<input type="file" id="music" accept="audio/*">
+<label>Volume</label><input type="range" id="mvol" min="0" max="1" step="0.05" value="0.2" style="width:100%"></div>
+
+<div class="c"><div class="r"><button id="go" style="flex:3">🎬 ဗီဒီယိုထုတ်မည် Export MP4</button><button class="g" id="stop" disabled>⏹ Stop &amp; save</button></div>
+<div class="bar"><i id="pb"></i></div><div id="st"></div></div>
+
+<div class="c"><h2>📁 Exports</h2><div id="exlist"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const FONT='"Noto Sans Myanmar","Myanmar Sangam MN",sans-serif',FADE=.4;
+const S={cap:{size:56,color:'#ffffff',box:true,boxColor:'#000000',boxOp:.55,pos:'bottom',bold:true},title:{text:'',size:64,color:'#ffffff',whole:false},logo:{src:'',corner:'tr',size:18,op:1},vid:{mirror:false,crop:'9:16',look:'none'}};
+let mode='slides',lines=[],V=null,AC=null,logoImg=null,exporting=null;
+const ac=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
+const msg=t=>$('st').textContent=t,prog=(v,t)=>{$('pb').style.width=Math.round(v*100)+'%';if(t)msg(t)};
+const keys=()=>JSON.parse(localStorage.getItem('ns_keys')||'{}');
+const TH=[["#1e3a8a","#7c3aed"],["#9a3412","#f59e0b"],["#065f46","#14b8a6"],["#831843","#f43f5e"],["#1f2937","#6b7280"]];
+const DEMO={my:'မင်္ဂလာပါ။ ဤသည်မှာ နမူနာစာသား ဖြစ်ပါသည်။',style:'text'};
+
+// ---- settings / binding
+$('okey').value=keys().openai||'';
+$('ksave').onclick=()=>{localStorage.setItem('ns_keys',JSON.stringify({openai:$('okey').value.trim()}));msg('Key သိမ်းပြီး ✓')};
+const get=k=>k.split('.').reduce((o,p)=>o[p],S);
+const set=(k,v)=>{const a=k.split('.');a.slice(0,-1).reduce((o,p)=>o[p],S)[a.pop()]=v};
+function syncUI(){document.querySelectorAll('[data-k]').forEach(e=>{const v=get(e.dataset.k);if(e.type=='checkbox')e.checked=v;else e.value=v})}
+document.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{set(e.dataset.k,e.type=='checkbox'?e.checked:(e.type=='range'?+e.value:e.value));preview()});
+$('subs').onchange=preview;$('scrub').oninput=preview;
+$('speed').oninput=()=>$('spv').textContent=(+$('speed').value)+'×';
+syncUI();
+$('lfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await createImageBitmap(f),r=Math.min(1,256/b.width),c=document.createElement('canvas');c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);S.logo.src=c.toDataURL('image/png');await loadLogo();preview()};
+$('lclear').onclick=()=>{S.logo.src='';logoImg=null;preview()};
+async function loadLogo(){logoImg=null;if(S.logo.src){const i=new Image();i.src=S.logo.src;await i.decode();logoImg=i}}
+
+// ---- text / lines
+const splitText=t=>{const o=[];t.split(/\n+/).forEach(p=>p.split(/(?<=[။!?])\s*/).forEach(s=>{s=s.trim();if(s)o.push(s)}));return o};
+const fmt=s=>s.toFixed(1)+'s';
+function setMode(m){mode=m;$('mode').value=m;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.split(',').includes(m));renderLines();preview()}
+$('mode').onchange=()=>setMode($('mode').value);
+$('split').onclick=()=>{lines=splitText($('text').value).map(t=>({my:t,style:'text',img:null,audio:null}));renderLines();preview()};
+$('apply').onclick=()=>{const t=splitText($('text').value);lines.forEach((l,i)=>{l.my=t[i]||'';l.audio=null});if(t.length>lines.length&&lines.length)lines[lines.length-1].my+=' '+t.slice(lines.length).join(' ');renderLines();preview()};
+async function ensureAudio(l){if(!l.audio){const r=await fetch(`/tts?text=${encodeURIComponent(l.my)}&voice=${$('voice').value}&speed=${$('speed').value}`);if(!r.ok)throw new Error('TTS server error ('+r.status+')');l.audio=await ac().decodeAudioData(await r.arrayBuffer())}return l.audio}
+function renderLines(){
+  $('n').textContent=lines.length;const box=$('lines');box.innerHTML='';
+  lines.forEach((l,i)=>{const d=document.createElement('div');d.className='sc';
+    d.innerHTML=`<b>#${i+1}</b> <small>${mode=='slides'?'':fmt(l.s)+' – '+fmt(l.e)}</small><div class="src"></div><textarea rows="2"></textarea><div class="r">${mode!='translate'?'<button class="g pl">▶</button><button class="g rg">↻ အသံပြန်လုပ်</button>':''}${mode=='slides'?'<select><option value="text">Text slide</option><option value="image">Image</option></select><input type="file" accept="image/*" hidden>':''}</div>`;
+    d.querySelector('.src').textContent=l.src||'';const ta=d.querySelector('textarea');ta.value=l.my||'';
+    ta.oninput=()=>{l.my=ta.value;l.audio=null;preview()};
+    const pl=d.querySelector('.pl'),rg=d.querySelector('.rg');
+    if(pl)pl.onclick=async()=>{try{await ac().resume();const a=await ensureAudio(l),s=ac().createBufferSource();s.buffer=a;s.connect(ac().destination);s.start()}catch(e){msg(e.message)}};
+    if(rg)rg.onclick=async()=>{l.audio=null;rg.textContent='…';try{await ensureAudio(l);rg.textContent='✓ ↻'}catch(e){msg(e.message);rg.textContent='↻'}};
+    const sel=d.querySelector('select');
+    if(sel){const f=d.querySelector('input');sel.value=l.style;sel.onchange=()=>{l.style=sel.value;f.hidden=l.style!='image';preview()};f.hidden=l.style!='image';f.onchange=async()=>{if(f.files[0]){l.img=await createImageBitmap(f.files[0]);preview()}}}
+    box.appendChild(d)})}
+
+// ---- drawing
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+function wrap(c,t,m){const sg=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('my',{granularity:'word'}).segment(t)].map(x=>x.segment):[...t];const o=[];let cur='';for(const w of sg){if(c.measureText(cur+w).width>m&&cur){o.push(cur.trim());cur=w}else cur+=w}if(cur.trim())o.push(cur.trim());return o}
+function txt(c,W,H,t,size,col,y,bold,box,k){c.font=`${bold?700:400} ${size}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';const ls=wrap(c,t,Math.min(W*.92,1000*k)-40*k),lh=size*1.7,h=ls.length*lh;
+  if(box){c.fillStyle=rgba(S.cap.boxColor,S.cap.boxOp);c.fillRect(W*.04,y-h/2-12*k,W*.92,h+24*k)}
+  c.fillStyle=col;ls.forEach((l,i)=>c.fillText(l,W/2,y-h/2+lh*(i+.5)))}
+const cap=(c,W,H,t,k)=>txt(c,W,H,t,S.cap.size*k,S.cap.color,H*({top:.16,center:.5,bottom:.82}[S.cap.pos]),S.cap.bold,S.cap.box,k);
+function slide(c,W,H,i,k){const l=lines[i]||DEMO;
+  if(l.style=='image'&&l.img){const r=Math.max(W/l.img.width,H/l.img.height),w=l.img.width*r,h=l.img.height*r;c.drawImage(l.img,(W-w)/2,(H-h)/2,w,h);if($('subs').checked)cap(c,W,H,l.my,k)}
+  else{const[a,b]=TH[i%TH.length],g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,H);txt(c,W,H,l.my,S.cap.size*1.15*k,S.cap.color,H/2,S.cap.bold,false,k)}}
+function dv(c,W,H){
+  if(!V||!V.videoWidth){c.fillStyle='#222';c.fillRect(0,0,W,H);return}
+  const vw=V.videoWidth,vh=V.videoHeight,a=W/H;let sw=vw,sh=vw/a;if(sh>vh){sh=vh;sw=vh*a}
+  c.save();if(S.vid.mirror){c.translate(W,0);c.scale(-1,1)}c.drawImage(V,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);c.restore();
+  const L=S.vid.look,o=(op,col,al)=>{c.globalCompositeOperation=op;c.fillStyle=col;c.globalAlpha=al;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+  if(L=='bw')o('saturation','#808080',1);if(L=='vivid')o('saturation','#ff0000',.35);if(L=='warm')o('overlay','#ff8c00',.25);if(L=='cool')o('overlay','#0078ff',.25)}
+function over(c,W,H,t,k){
+  if(S.title.text&&(S.title.whole||t<3))txt(c,W,H,S.title.text,S.title.size*k,S.title.color,H*.07,true,false,k);
+  if(logoImg){const w=W*S.logo.size/100,h=w*logoImg.height/logoImg.width,m=W*.03,q=S.logo.corner;c.globalAlpha=S.logo.op;c.drawImage(logoImg,q[1]=='l'?m:W-w-m,q[0]=='t'?H*.03:H-h-H*.03,w,h);c.globalAlpha=1}}
+function frame(c,W,H,t,i,pi,f){const k=Math.min(W,H)/1080;
+  if(mode=='slides'){if(pi>=0&&f<1)slide(c,W,H,pi,k);c.globalAlpha=pi>=0&&f<1?f:1;slide(c,W,H,i,k);c.globalAlpha=1}
+  else{dv(c,W,H);const l=lines.find(l=>t>=l.s&&t<l.e)||(V?null:DEMO);if(l&&l.my&&$('subs').checked)cap(c,W,H,l.my,k)}
+  over(c,W,H,t,k)}
+const dims=sc=>{const m=mode=='slides'?'9:16':S.vid.crop,[w,h]=m=='9:16'?[1080,1920]:m=='1:1'?[1080,1080]:[1920,1080];return[w*sc|0,h*sc|0]};
+async function preview(){if(exporting)return;await document.fonts.load('700 40px "Noto Sans Myanmar"','က');
+  const[W,H]=dims(.34),p=$('pv');p.width=W;p.height=H;const c=p.getContext('2d'),v=+$('scrub').value;
+  if(mode=='slides')frame(c,W,H,0,Math.max(0,Math.min(lines.length-1,Math.floor(v*lines.length))),-1,1);
+  else{const T=V&&V.duration?V.duration*v:0;if(V&&V.duration&&Math.abs(V.currentTime-T)>.02){V.currentTime=T;await new Promise(r=>V.addEventListener('seeked',r,{once:true}))}frame(c,W,H,T,0,-1,1)}}
+
+// ---- video + Whisper
+$('vfile').onchange=e=>{const f=e.target.files[0];if(!f)return;V=document.createElement('video');V.setAttribute('playsinline','');V.preload='auto';V.src=URL.createObjectURL(f);V.onloadeddata=preview};
+function toWav(d){const b=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,s)=>[...s].forEach((ch,i)=>b.setUint8(o+i,ch.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,d.length*2,true);d.forEach((x,i)=>b.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));return new Blob([b],{type:'audio/wav'})}
+$('tr').onclick=async()=>{try{
+  const key=keys().openai,f=$('vfile').files[0];if(!key)throw new Error('Settings ထဲမှာ OpenAI key ထည့်ပါ');if(!f)throw new Error('ဗီဒီယို ရွေးပါ');
+  prog(.1,'အသံထုတ်နေသည်…');const buf=await ac().decodeAudioData(await f.arrayBuffer());
+  const off=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000),s=off.createBufferSource();s.buffer=buf;s.connect(off.destination);s.start();
+  const wav=toWav((await off.startRendering()).getChannelData(0));if(wav.size>25e6)throw new Error('ဗီဒီယို ရှည်လွန်းသည် (~၁၂ မိနစ်အထိ)');
+  prog(.4,'Whisper သို့ ပို့နေသည်…');const fd=new FormData();fd.append('file',wav,'a.wav');fd.append('model','whisper-1');fd.append('response_format','verbose_json');fd.append('timestamp_granularities[]','segment');
+  const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
+  if(!r.ok)throw new Error((await r.json()).error?.message||r.status);
+  const j=await r.json();$('lang').textContent=j.language||'?';
+  lines=j.segments.map(g=>({s:g.start,e:g.end,src:g.text.trim(),my:'',audio:null}));renderLines();preview();prog(1,'ပြီးပါပြီ ✓ — စာကြောင်းများကို ပြင်နိုင်သည်')}catch(e){prog(0,'Error: '+e.message)}};
+$('autotr').onclick=async()=>{try{
+  const key=keys().openai;if(!key)throw new Error('OpenAI key လိုသည်');if(!lines.length)throw new Error('Transcribe အရင်လုပ်ပါ');msg('ဘာသာပြန်နေသည်…');
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:'gpt-4o-mini',response_format:{type:'json_object'},messages:[{role:'system',content:'Translate each line into natural spoken Burmese (Myanmar Unicode, never Zawgyi). Reply as JSON {"lines":[...]} with exactly the same number of items.'},{role:'user',content:JSON.stringify(lines.map(l=>l.src))}]})});
+  if(!r.ok)throw new Error((await r.json()).error?.message||r.status);
+  JSON.parse((await r.json()).choices[0].message.content).lines.forEach((t,i)=>{if(lines[i]){lines[i].my=t;lines[i].audio=null}});renderLines();preview();msg('ပြီးပါပြီ ✓ — စစ်ပြီး ပြင်ပါ')}catch(e){msg('Error: '+e.message)}};
+
+// ---- projects
+const KEY='narrator_projects',getP=()=>JSON.parse(localStorage.getItem(KEY)||'[]');
+function listP(){const ps=getP();$('plist').innerHTML='';ps.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.title;$('plist').appendChild(o)})}
+$('save').onclick=()=>{try{const ps=getP(),p={title:$('title').value||'Untitled',mode,script:$('text').value,voice:$('voice').value,speed:$('speed').value,subs:$('subs').checked,S,lang:$('lang').textContent,lines:lines.map(l=>({s:l.s,e:l.e,src:l.src,my:l.my,style:l.style}))},i=ps.findIndex(x=>x.title==p.title);i>=0?ps[i]=p:ps.push(p);localStorage.setItem(KEY,JSON.stringify(ps));listP();msg('သိမ်းပြီး ✓')}catch(e){msg('Save failed')}};
+$('load').onclick=async()=>{const p=getP()[$('plist').value];if(!p)return;$('title').value=p.title;$('text').value=p.script||p.text||'';$('voice').value=p.voice;$('speed').value=p.speed;$('subs').checked=p.subs;$('speed').oninput();$('lang').textContent=p.lang||'-';
+  if(p.S)for(const k in p.S)Object.assign(S[k],p.S[k]);syncUI();await loadLogo();
+  lines=p.lines?p.lines.map(l=>({...l,style:l.style||'text',img:null,audio:null})):splitText($('text').value).map((t,i)=>({my:t,style:(p.modes&&p.modes[i])||'text',img:null,audio:null}));setMode(p.mode||'slides')};
+$('del').onclick=()=>{const ps=getP();ps.splice($('plist').value,1);localStorage.setItem(KEY,JSON.stringify(ps));listP()};
+
+// ---- exports library (IndexedDB)
+const db=new Promise(r=>{const q=indexedDB.open('ns',1);q.onupgradeneeded=()=>q.result.createObjectStore('ex',{keyPath:'id'});q.onsuccess=()=>r(q.result)});
+const tx=async(m,f)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction('ex',m),r=f(t.objectStore('ex'));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
+async function renderEx(){try{const a=(await tx('readonly',s=>s.getAll())).sort((x,y)=>y.id-x.id);$('exlist').innerHTML='';
+  a.forEach(r=>{const d=document.createElement('div');d.className='sc r';d.innerHTML=`<img width="56" src="${r.thumb||''}" style="flex:none;border-radius:6px"><div style="flex:4"><b></b><br><small>${new Date(r.id).toLocaleString()} · ${r.dur.toFixed(0)}s · ${(r.size/1e6).toFixed(1)}MB${r.partial?' · မပြည့်စုံ (partial)':''}</small></div><button class="g d1" style="flex:none">⬇️</button><button class="g d2" style="flex:none">🗑</button>`;
+    d.querySelector('b').textContent=r.title;
+    d.querySelector('.d1').onclick=()=>{const x=document.createElement('a');x.href=URL.createObjectURL(r.blob);x.download=r.title+'.'+r.ext;x.click()};
+    d.querySelector('.d2').onclick=async()=>{await tx('readwrite',s=>s.delete(r.id));renderEx()};$('exlist').appendChild(d)})}catch(e){}}
+
+// ---- export
+$('stop').onclick=()=>{if(exporting)exporting.stop=true};
+$('go').onclick=async()=>{
+  if(!lines.length)return msg('စာကြောင်းမရှိသေးပါ');
+  if(mode!='slides'&&!V)return msg('ဗီဒီယို ရွေးပါ');
+  const c0=ac();await c0.resume();await document.fonts.load('700 40px "Noto Sans Myanmar"','က');
+  exporting={stop:false};$('go').disabled=true;$('stop').disabled=false;
+  let rec=null,done=null,chunks=[],thumb='',tEnd=0,mime='',err=null;
+  try{
+    if(mode!='translate')for(let i=0;i<lines.length;i++){prog(i/lines.length*.2,`အသံထုတ်နေသည် ${i+1}/${lines.length}`);if(lines[i].my.trim())await ensureAudio(lines[i])}
+    let total;if(mode=='slides'){let t=0;lines.forEach(l=>{l.s=t;t+=l.audio?l.audio.duration:2;l.e=t});total=t}else total=V.duration;
+    const[W,H]=dims(1),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),dest=c0.createMediaStreamDestination(),stream=cv.captureStream(30);
+    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));if(!mime)throw new Error('ဤ browser တွင် ဗီဒီယိုမရိုက်နိုင်ပါ');
+    rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);done=new Promise(r=>rec.onstop=r);
+    const sched=base=>lines.forEach(l=>{if(!l.audio||!l.my.trim())return;const s=c0.createBufferSource(),L=l.e-l.s;s.buffer=l.audio;s.playbackRate.value=mode=='recap'&&l.audio.duration>L?Math.min(1.35,l.audio.duration/L):1;s.connect(dest);s.start(Math.max(base+l.s,c0.currentTime))});
+    const mf=$('music').files[0];if(mf){try{const mb=await c0.decodeAudioData(await mf.arrayBuffer()),s=c0.createBufferSource(),g=c0.createGain();s.buffer=mb;s.loop=true;g.gain.value=+$('mvol').value;s.connect(g);g.connect(dest);s.start()}catch(e){msg('တေးဂီတဖိုင် သုံးမရပါ — ကျော်သွားမည်')}}
+    let clock;
+    if(mode=='slides'){const t0=c0.currentTime+.3;sched(t0);rec.start(2000);clock=()=>c0.currentTime-t0}
+    else{
+      if(!V.__s)V.__s=c0.createMediaElementSource(V);const g=c0.createGain();g.gain.value=mode=='recap'?+$('ovol').value:1;V.__s.connect(g);g.connect(dest);
+      if(V.currentTime>.05){V.currentTime=0;await new Promise(r=>V.addEventListener('seeked',r,{once:true}))}
+      rec.start(2000);await V.play();sched(c0.currentTime-V.currentTime);clock=()=>V.currentTime}
+    await new Promise(res=>{(function fr(){const t=clock();tEnd=Math.min(t,total);
+      if(t>=total-.05||exporting.stop||(mode!='slides'&&V.ended)){res();return}
+      let i=0;if(mode=='slides')i=Math.max(0,lines.findIndex(l=>t>=l.s&&t<l.e));const lt=t-lines[i].s;
+      frame(c,W,H,t,i,mode=='slides'&&i>0&&lt<FADE?i-1:-1,mode=='slides'?Math.min(1,lt/FADE):1);
+      if(!thumb&&t>1){const q=document.createElement('canvas');q.width=90;q.height=90*H/W;q.getContext('2d').drawImage(cv,0,0,q.width,q.height);thumb=q.toDataURL('image/jpeg',.6)}
+      prog(.2+.8*t/total,`ဗီဒီယိုဖန်တီးနေသည် ${Math.round(t/total*100)}%`);requestAnimationFrame(fr)})()});
+  }catch(e){err=e}
+  if(V)V.pause();
+  if(rec&&rec.state!='inactive'){rec.stop();await done}
+  const partial=!!err||exporting.stop;
+  if(chunks.length){const blob=new Blob(chunks,{type:mime}),ext=mime.startsWith('video/mp4')?'mp4':'webm',title=$('title').value||'narration';
+    try{await tx('readwrite',s=>s.put({id:Date.now(),title,dur:tEnd,size:blob.size,thumb,blob,partial,ext}))}catch(e){}
+    renderEx();
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+'.'+ext;a.click()}catch(e){}
+    prog(partial?tEnd/ (V&&mode!='slides'?V.duration:tEnd||1):1,(partial?'တစ်ဝက်သာ သိမ်းပြီး (Exports ထဲတွင်) ':'ပြီးပါပြီ ✓ Exports ထဲတွင် Download နှိပ်ပါ ')+(err?'— '+err.message:''))}
+  else prog(0,'Error: '+(err?err.message:'no data'));
+  exporting=null;$('go').disabled=false;$('stop').disabled=true;preview()};
+
+// ---- init
+listP();renderEx();loadLogo();setMode('slides');
+</script></body></html>
